@@ -1,0 +1,207 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RETO 60: ¡Tu Inteligencia es Oro!</title>
+    <script src="https://www.paypal.com/sdk/js?client-id=AejKp5o7UajosynqB8WG3ISZ2ewDI9Qimgs9gY9xidOCl05pdS-JnGLyVy17SvH-Kcdif5CADOPpIh6Q&currency=USD"></script>
+    <style>
+        :root {
+            --primary: #00d4ff; --secondary: #f9d423; --bg: #0b0e14; 
+            --success: #28a745; --text: #ffffff; --danger: #ff4d4d;
+            --gold: linear-gradient(45deg, #f9d423, #ff8c00);
+        }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; text-align: center; }
+        .container { padding: 20px; max-width: 500px; margin: auto; }
+        .btn { border: none; padding: 15px 30px; color: white; font-weight: bold; border-radius: 50px; cursor: pointer; transition: 0.3s; text-transform: uppercase; margin: 10px; width: 85%; display: inline-block; text-decoration: none; }
+        .btn-blue { background: linear-gradient(45deg, var(--primary), #0056b3); }
+        .btn-pro { background: var(--gold); color: #000; border: 2px solid #fff; }
+        .section { display: none; animation: fadeIn 0.4s; }
+        .active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .card { background: rgba(255,255,255,0.05); padding: 20px; border-radius: 15px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.1); }
+        
+        /* Estilos Nuevos: Ganadores y Social */
+        .winner-tag { background: rgba(40, 167, 69, 0.2); border-left: 4px solid var(--success); padding: 8px; margin: 5px 0; font-size: 0.85rem; text-align: left; }
+        .social-share { display: flex; justify-content: center; gap: 15px; margin-top: 15px; }
+        .social-icon { width: 40px; height: 40px; cursor: pointer; transition: 0.3s; border-radius: 50%; }
+        .social-icon:hover { transform: translateY(-5px); }
+        
+        #game-canvas { background: #1a1f29; border: 4px solid var(--primary); border-radius: 20px; margin: 20px auto; height: 120px; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: bold; }
+        .money-display { font-size: 1.8rem; color: var(--secondary); font-weight: bold; margin: 10px 0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div id="welcome-section" class="section active">
+        <h1 style="color: var(--primary); margin-bottom: 5px;">🚀 RETO 60</h1>
+        <p style="color: var(--secondary); font-weight: bold; font-size: 0.9rem;">TU MENTE GENERA DINERO</p>
+        
+        <div class="card">
+            <h3 style="margin-top:0;">📋 ¿Cómo funciona?</h3>
+            <ul style="text-align: left; font-size: 0.85rem; line-height: 1.6;">
+                <li><b>1. Regístrate:</b> Crea tu cuenta en segundos.</li>
+                <li><b>2. El Reto:</b> Resuelve operaciones matemáticas rápidas durante 60 segundos.</li>
+                <li><b>3. Modo Pro:</b> Actívalo por solo <b>$1.00 USD</b> y cada acierto sumará dinero real a tu balance.</li>
+                <li><b>4. Retira:</b> Cobros directos a tu PayPal una vez validado tu récord.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3 style="color: var(--success);">✅ PAGOS RECIENTES</h3>
+            <div id="winners-list">
+                <div class="winner-tag">💰 <b>Marcos R.</b> retiró <b>$12.50</b> hace 5 min.</div>
+                <div class="winner-tag">💰 <b>Elena G.</b> retiró <b>$8.20</b> hace 14 min.</div>
+                <div class="winner-tag">💰 <b>Ricardo P.</b> retiró <b>$15.00</b> hace 28 min.</div>
+            </div>
+            <button class="btn btn-blue" onclick="showSection('auth-section')">¡SÚMATE Y GANA!</button>
+        </div>
+
+        <p style="font-size: 0.8rem;">Comparte este reto:</p>
+        <div class="social-share">
+            <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" class="social-icon" title="WhatsApp" onclick="share('wa')">
+            <img src="https://cdn-icons-png.flaticon.com/512/124/124010.png" class="social-icon" title="Facebook" onclick="share('fb')">
+            <img src="https://cdn-icons-png.flaticon.com/512/3046/3046121.png" class="social-icon" title="TikTok" onclick="share('tk')">
+        </div>
+    </div>
+
+    <div id="auth-section" class="section">
+        <h2>Registro de Usuario</h2>
+        <div class="card">
+            <input type="email" id="email-reg" placeholder="Correo Electrónico" style="padding:12px; width:80%; border-radius:8px; border:none; margin-bottom:10px; background:#222; color:white;"><br>
+            <input type="password" placeholder="Contraseña" style="padding:12px; width:80%; border-radius:8px; border:none; margin-bottom:10px; background:#222; color:white;"><br>
+            <button class="btn btn-blue" onclick="showSection('lobby-section')">CREAR CUENTA</button>
+            <p style="font-size: 0.7rem; color: #888; cursor:pointer;" onclick="showSection('policy-section')">Ver Políticas de Privacidad</p>
+        </div>
+    </div>
+
+    <div id="lobby-section" class="section">
+        <h2 style="color: var(--secondary)">PANEL DE CONTROL</h2>
+        <div class="card" id="pro-card-locked">
+            <h3>🔒 MODO PROFESIONAL</h3>
+            <p style="font-size: 0.9rem;">Inversión: <b>$1.00 USD</b><br>Desbloquea ganancias reales.</p>
+            <div id="paypal-button-container"></div>
+        </div>
+
+        <div id="pro-card-unlocked" style="display:none;" class="card">
+            <h3 style="color: var(--secondary)">🔓 MODO PRO ACTIVADO</h3>
+            <button class="btn btn-pro" onclick="startGame('pro')">¡JUGAR POR DINERO!</button>
+        </div>
+
+        <button class="btn btn-blue" style="background: var(--success)" onclick="startGame('free')">MODO PRÁCTICA (GRATIS)</button>
+        <p onclick="location.reload()" style="color:var(--danger); cursor:pointer; font-weight:bold;">Cerrar Sesión</p>
+    </div>
+
+    <div id="game-section" class="section">
+        <div id="money-indicator" class="money-display">$0.00</div>
+        <div id="mode-text" style="font-weight:bold; margin-bottom: 5px;"></div>
+        <div style="font-size: 1.5rem;">⏳ <span id="time">60</span>s</div>
+        <div id="game-canvas"><div id="question">?</div></div>
+        <input type="number" id="user-answer" placeholder="?" style="padding:15px; width:60%; font-size:1.5rem; border-radius:10px; border:2px solid var(--primary); background:black; color:white;"><br>
+        <button class="btn btn-blue" style="background: var(--success); width: 50%;" onclick="checkAnswer()">Enviar</button>
+    </div>
+
+    <div id="policy-section" class="section">
+        <h2>Políticas de Privacidad</h2>
+        <div class="card">
+            <div style="text-align: left; font-size: 0.8rem;">
+                1. <b>Seguridad:</b> Pagos protegidos por PayPal.<br>
+                2. <b>Retiros:</b> Se procesan en máximo 24h tras verificar los aciertos.<br>
+                3. <b>Uso:</b> Solo para mayores de 18 años.
+            </div>
+            <button class="btn btn-blue" onclick="showSection('auth-section')">VOLVER</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let timeLeft, score, timerId, currentAns, isProMode = false;
+    let currentMoney = 0;
+
+    function showSection(id) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function share(platform) {
+        const text = "¡Mira! Estoy ganando dinero con mi agilidad mental en RETO 60. ¿Te atreves?";
+        const url = window.location.href;
+        if(platform === 'wa') window.open(`https://api.whatsapp.com/send?text=${text} ${url}`);
+        if(platform === 'fb') window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`);
+        if(platform === 'tk') alert("¡Copia el link y súbelo a TikTok para ganar referidos!");
+    }
+
+    paypal.Buttons({
+        createOrder: (data, actions) => actions.order.create({ purchase_units: [{ amount: { value: '1.00' } }] }),
+        onApprove: (data, actions) => actions.order.capture().then(details => {
+            alert('¡Pago Exitoso! Bienvenido al Modo Pro');
+            unlockPro();
+        })
+    }).render('#paypal-button-container');
+
+    function unlockPro() {
+        document.getElementById('pro-card-locked').style.display = 'none';
+        document.getElementById('pro-card-unlocked').style.display = 'block';
+        isProMode = true;
+    }
+
+    function startGame(mode) {
+        showSection('game-section');
+        score = 0; timeLeft = 60; currentMoney = 0;
+        const modeLabel = document.getElementById('mode-text');
+        const moneyLabel = document.getElementById('money-indicator');
+        
+        if(mode === 'pro') {
+            modeLabel.innerText = "⭐ MODO PROFESIONAL ⭐";
+            modeLabel.style.color = "var(--secondary)";
+            moneyLabel.style.color = "var(--secondary)";
+        } else {
+            modeLabel.innerText = "ENTRENAMIENTO (SIN VALOR)";
+            modeLabel.style.color = "var(--primary)";
+            moneyLabel.style.color = "#555";
+        }
+        
+        updateMoneyDisplay();
+        nextQuestion();
+        
+        timerId = setInterval(() => {
+            timeLeft--;
+            document.getElementById('time').innerText = timeLeft;
+            if(timeLeft <= 0) {
+                clearInterval(timerId);
+                alert(mode === 'pro' ? "¡ÉPICO! Ganaste $" + currentMoney.toFixed(2) : "¡PRÁCTICA TERMINADA!");
+                showSection('lobby-section');
+            }
+        }, 1000);
+    }
+
+    function updateMoneyDisplay() {
+        document.getElementById('money-indicator').innerText = "$" + currentMoney.toFixed(2);
+    }
+
+    function nextQuestion() {
+        const a = Math.floor(Math.random() * 12) + 1;
+        const b = Math.floor(Math.random() * 12) + 1;
+        currentAns = a + b;
+        document.getElementById('question').innerText = `${a} + ${b}`;
+        document.getElementById('user-answer').value = "";
+        document.getElementById('user-answer').focus();
+    }
+
+    function checkAnswer() {
+        if(parseInt(document.getElementById('user-answer').value) === currentAns) {
+            score++;
+            currentMoney += 0.10; // 10 centavos por acierto
+            updateMoneyDisplay();
+            nextQuestion();
+        } else {
+            document.getElementById('game-canvas').style.borderColor = "red";
+            setTimeout(() => { document.getElementById('game-canvas').style.borderColor = isProMode ? "var(--secondary)" : "var(--primary)"; }, 300);
+        }
+    }
+</script>
+</body>
+</html>
